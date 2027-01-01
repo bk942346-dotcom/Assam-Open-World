@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>ASSAM OPEN WORLD — Driving Prototype</title>
+<style>
+:root{--cyan:#62e8ff;--glass:rgba(5,14,22,.76);--line:rgba(130,220,255,.24)}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07121a;color:#eafaff;font-family:system-ui,Arial}
+#game{position:fixed;inset:0}canvas{display:block}
+.panel{background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(12px);border-radius:14px;box-shadow:0 8px 30px #0006}
+#top{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none}
+#brand{padding:10px 13px;font-weight:900;letter-spacing:2px;font-size:13px}#brand small{display:block;color:#8db6c4;font-weight:500;letter-spacing:.5px;margin-top:2px}
+#stats{padding:9px 12px;text-align:right;font-size:12px;line-height:1.65}#stats b{color:var(--cyan);font-size:15px}
+#mission{position:absolute;left:12px;top:88px;padding:11px 13px;max-width:260px;font-size:12px}#mission strong{color:var(--cyan);display:block;margin-bottom:4px}
+#menu{position:absolute;right:12px;top:88px;padding:10px;width:160px}button,select{font:inherit;color:#eafaff;background:#102735;border:1px solid #376071;border-radius:9px;padding:9px 10px;width:100%;margin:3px 0;font-size:12px}button:active{background:#1b5268}
+#hint{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);padding:8px 12px;font-size:11px;color:#b9d5df;white-space:nowrap}
+#controls{position:absolute;bottom:18px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:end;pointer-events:none}
+.pad{display:grid;grid-template-columns:54px 54px 54px;grid-template-rows:48px 48px;gap:5px;pointer-events:auto}
+.pad button,.pedals button{background:#071a26c9;border:1px solid #7edff866;font-size:19px;touch-action:none}
+.pad .up{grid-column:2}.pad .left{grid-column:1;grid-row:2}.pad .down{grid-column:2;grid-row:2}.pad .right{grid-column:3;grid-row:2}
+.pedals{display:flex;gap:8px;pointer-events:auto}.pedals button{width:62px;height:66px;border-radius:15px;font-weight:800}.pedals .go{background:#0c4c50c9}.pedals .brake{background:#54282bc9}
+#toast{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);padding:13px 18px;display:none;text-align:center;font-weight:700}
+@media(min-width:800px){#controls{opacity:.7}.pad button,.pedals button{width:58px;height:54px}}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="top"><div id="brand" class="panel">ASSAM <span style="color:#62e8ff">OPEN WORLD</span><small>DRIVING ADVENTURE · PROTOTYPE 0.1</small></div><div id="stats" class="panel"><div>AREA <b id="area">GUWAHATI</b></div><div>SPEED <b id="speed">0</b> km/h &nbsp; · &nbsp; <span id="clock">08:00</span></div></div></div>
+<div id="mission" class="panel"><strong>ACTIVE TASK</strong><span id="task">Drive to the glowing checkpoint.</span><div style="margin-top:6px;color:#9dbac6">CHECKPOINTS <b id="count">0 / 3</b></div></div>
+<div id="menu" class="panel"><select id="region"><option>GUWAHATI</option><option>TEA GARDENS</option><option>KAZIRANGA</option><option>JORHAT</option><option>DIBRUGARH</option><option>SILCHAR</option></select><button id="weather">Weather: Clear</button><button id="lights">Headlights: Off</button><button id="reset">Reset vehicle</button></div>
+<div id="hint" class="panel">W / ↑ accelerate · S / ↓ brake · A D / ← → steer · Mobile: use controls</div>
+<div id="controls"><div class="pad"><button class="up" data-key="w">▲</button><button class="left" data-key="a">◀</button><button class="down" data-key="s">▼</button><button class="right" data-key="d">▶</button></div><div class="pedals"><button class="brake" data-key="s">BRAKE</button><button class="go" data-key="w">GAS</button></div></div>
+<div id="toast" class="panel"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r152/three.min.js"></script>
+<script>
+(()=>{
+const root=document.getElementById('game'); if(!window.THREE){root.innerHTML='<div style="padding:30px">Three.js could not load. Connect to the internet and reopen this file.</div>';return}
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x91b9c4);scene.fog=new THREE.Fog(0x91b9c4,95,340);
+const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,700);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;root.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xd7efff,0x33432d,2));
+const sun=new THREE.DirectionalLight(0xffedcf,2.2);sun.position.set(-70,110,35);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+const mat=(c,r=.8)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
+const grass=mat(0x547d45),road=mat(0x30383c),line=mat(0xe6dfc7),dark=mat(0x17232a),glass=mat(0x284d5c,.25),red=mat(0xc52c24,.35),rubber=mat(0x111416),leaf=mat(0x2f6939);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(700,700),grass);ground.rotation.x=-Math.PI/2;ground.position.y=-.08;ground.receiveShadow=true;scene.add(ground);
+const roadGroup=new THREE.Group();scene.add(roadGroup);
+function roadStrip(x,z,w,l,rot=0){let m=new THREE.Mesh(new THREE.PlaneGeometry(w,l),road);m.rotation.x=-Math.PI/2;m.rotation.z=rot;m.position.set(x,.01,z);m.receiveShadow=true;roadGroup.add(m);for(let i=-l/2+4;i<l/2;i+=12){let d=new THREE.Mesh(new THREE.PlaneGeometry(.16,4),line);d.rotation.x=-Math.PI/2;d.rotation.z=rot;d.position.set(x+Math.sin(rot)*i,.025,z+Math.cos(rot)*i);roadGroup.add(d)}}
+roadStrip(0,0,13,650);roadStrip(0,-110,13,200,Math.PI/2);roadStrip(0,100,13,170,Math.PI/2);
+const river=new THREE.Mesh(new THREE.PlaneGeometry(210,700),new THREE.MeshStandardMaterial({color:0x397f9c,roughness:.2,metalness:.1}));river.rotation.x=-Math.PI/2;river.position.set(-125,-.03,0);scene.add(river);
+const bridge=new THREE.Mesh(new THREE.BoxGeometry(215,.35,15),mat(0x6d7778));bridge.position.set(-115,.3,0);scene.add(bridge);
+const trees=new THREE.Group();scene.add(trees);
+function tree(x,z,s=1){let g=new THREE.Group();let trunk=new THREE.Mesh(new THREE.CylinderGeometry(.16*s,.23*s,2.2*s,7),mat(0x58402b));trunk.position.y=1.1*s;let crown=new THREE.Mesh(new THREE.ConeGeometry(1.25*s,3.4*s,7),leaf);crown.position.y=3.1*s;crown.castShadow=true;g.add(trunk,crown);g.position.set(x,0,z);trees.add(g)}
+for(let i=0;i<170;i++){let z=(Math.random()-.5)*620,x=(Math.random()<.5?-1:1)*(15+Math.random()*65);tree(x,z,.65+Math.random()*.85)}
+for(let row=0;row<13;row++)for(let k=0;k<24;k++){let x=35+row*3.5,z=-285+k*8;let bush=new THREE.Mesh(new THREE.SphereGeometry(.65,7,5),mat(0x315c31));bush.scale.y=.55;bush.position.set(x,.55,z);scene.add(bush)}
+for(let i=0;i<16;i++){let h=18+Math.random()*38;let hill=new THREE.Mesh(new THREE.ConeGeometry(35+Math.random()*30,h,7),mat(0x587b68));hill.position.set(-250+Math.random()*500,h/2-1,-300-Math.random()*170);scene.add(hill)}
+const car=new THREE.Group();scene.add(car);
+const body=new THREE.Mesh(new THREE.BoxGeometry(2.5,.72,4.5),red);body.position.y=.85;body.castShadow=true;car.add(body);
+const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.95,.78,2.2),glass);cabin.position.set(0,1.55,-.25);cabin.castShadow=true;car.add(cabin);
+const roof=new THREE.Mesh(new THREE.BoxGeometry(1.9,.12,2.1),dark);roof.position.set(0,1.96,-.25);car.add(roof);
+let wheels=[];for(let x of [-1.25,1.25])for(let z of [-1.45,1.45]){let w=new THREE.Mesh(new THREE.CylinderGeometry(.43,.43,.28,16),rubber);w.rotation.z=Math.PI/2;w.position.set(x,.48,z);w.castShadow=true;car.add(w);wheels.push(w)}
+car.position.set(0,0,18);
+const checkpointMat=new THREE.MeshStandardMaterial({color:0x50efff,emissive:0x149db9,emissiveIntensity:2});
+const checkpoints=[new THREE.Vector3(0,0,-65),new THREE.Vector3(-110,0,-4),new THREE.Vector3(0,0,-205)];
+let cp=0,weather=0,lights=false,speed=0,steer=0,keys={},day=8;
+const ring=new THREE.Mesh(new THREE.TorusGeometry(4,.22,10,32),checkpointMat);ring.rotation.x=Math.PI/2;scene.add(ring);
+function placeRing(){let p=checkpoints[cp];ring.position.set(p.x,1.2,p.z)}
+placeRing();
+function toast(t){let el=document.getElementById('toast');el.textContent=t;el.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>el.style.display='none',2200)}
+function setRegion(v){document.getElementById('area').textContent=v;toast('Exploring '+v+' · scenic route loaded')}
+document.getElementById('region').onchange=e=>setRegion(e.target.value);
+document.getElementById('weather').onclick=()=>{weather=(weather+1)%3;let names=['Clear','Rain','Misty'];document.getElementById('weather').textContent='Weather: '+names[weather];scene.fog.density=weather===2?.009:.003;scene.fog.near=weather===2?30:95;scene.fog.far=weather===2?180:340;scene.background=new THREE.Color(weather===1?0x647985:weather===2?0x8b9b9b:0x91b9c4);toast(names[weather]+' weather enabled')};
+document.getElementById('lights').onclick=()=>{lights=!lights;document.getElementById('lights').textContent='Headlights: '+(lights?'On':'Off');toast('Headlights '+(lights?'on':'off'))};
+document.getElementById('reset').onclick=()=>{car.position.set(0,0,18);car.rotation.y=0;speed=0;toast('Vehicle reset')};
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(e.key.toLowerCase()))e.preventDefault()});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true;b.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
+const clockEl=document.getElementById('clock');
+function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);
+if(keys.w||keys.arrowup)speed=Math.min(speed+24*dt,48);else if(keys.s||keys.arrowdown)speed=Math.max(speed-42*dt,-10);else speed*=Math.pow(.986,dt*60);
+let turn=(keys.a||keys.arrowleft?1:0)-(keys.d||keys.arrowright?1:0);if(Math.abs(speed)>.5)car.rotation.y+=turn*dt*(.9+Math.abs(speed)*.018)*Math.sign(speed);
+let forward=new THREE.Vector3(Math.sin(car.rotation.y),0,-Math.cos(car.rotation.y));car.position.addScaledVector(forward,speed*dt*.48);
+car.position.x=THREE.MathUtils.clamp(car.position.x,-280,280);car.position.z=THREE.MathUtils.clamp(car.position.z,-315,315);
+wheels.forEach(w=>w.rotation.x+=speed*dt*.12);
+let target=new THREE.Vector3(car.position.x-forward.x*10,6.5,car.position.z-forward.z*10);camera.position.lerp(target,Math.min(1,dt*4));camera.lookAt(car.position.x,1.1,car.position.z);
+ring.rotation.z+=dt*.8;ring.position.y=1.2+Math.sin(performance.now()*.002)*.25;
+if(car.position.distanceTo(checkpoints[cp])<8){cp++;document.getElementById('count').textContent=Math.min(cp,3)+' / 3';if(cp>=3){cp=0;toast('Task complete! Scenic drive unlocked.');document.getElementById('task').textContent='Task complete! Explore Assam freely.'}else toast('Checkpoint reached!');placeRing()}
+document.getElementById('speed').textContent=Math.round(Math.abs(speed)*2.1);
+day=(day+dt*.018)%24;let hh=Math.floor(day),mm=Math.floor((day-hh)*60);clockEl.textContent=String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');
+renderer.render(scene,camera)}
+const clock=new THREE.Clock();animate();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+})();
+</script>
+</body></html>
