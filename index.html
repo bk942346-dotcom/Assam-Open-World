@@ -1,119 +1,59 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ASSAM OPEN WORLD — Driving Prototype</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#08151c"><title>Assam Open World</title>
 <style>
-:root{--cyan:#62e8ff;--glass:rgba(5,14,22,.76);--line:rgba(130,220,255,.24)}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07121a;color:#eafaff;font-family:system-ui,Arial}
-#game{position:fixed;inset:0}canvas{display:block}
-.panel{background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(12px);border-radius:14px;box-shadow:0 8px 30px #0006}
-#top{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none}
-#brand{padding:10px 13px;font-weight:900;letter-spacing:2px;font-size:13px}#brand small{display:block;color:#8db6c4;font-weight:500;letter-spacing:.5px;margin-top:2px}
-#stats{padding:9px 12px;text-align:right;font-size:12px;line-height:1.65}#stats b{color:var(--cyan);font-size:15px}
-#mission{position:absolute;left:12px;top:88px;padding:11px 13px;max-width:260px;font-size:12px}#mission strong{color:var(--cyan);display:block;margin-bottom:4px}
-#menu{position:absolute;right:12px;top:88px;padding:10px;width:160px}button,select{font:inherit;color:#eafaff;background:#102735;border:1px solid #376071;border-radius:9px;padding:9px 10px;width:100%;margin:3px 0;font-size:12px}button:active{background:#1b5268}
-#hint{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);padding:8px 12px;font-size:11px;color:#b9d5df;white-space:nowrap}
-#controls{position:absolute;bottom:18px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:end;pointer-events:none}
-.pad{display:grid;grid-template-columns:54px 54px 54px;grid-template-rows:48px 48px;gap:5px;pointer-events:auto}
-.pad button,.pedals button{background:#071a26c9;border:1px solid #7edff866;font-size:19px;touch-action:none}
-.pad .up{grid-column:2}.pad .left{grid-column:1;grid-row:2}.pad .down{grid-column:2;grid-row:2}.pad .right{grid-column:3;grid-row:2}
-.pedals{display:flex;gap:8px;pointer-events:auto}.pedals button{width:62px;height:66px;border-radius:15px;font-weight:800}.pedals .go{background:#0c4c50c9}.pedals .brake{background:#54282bc9}
-#toast{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);padding:13px 18px;display:none;text-align:center;font-weight:700}
-@media(min-width:800px){#controls{opacity:.7}.pad button,.pedals button{width:58px;height:54px}}
-</style>
-</head>
-<body>
-<div id="game"></div>
-<div id="top"><div id="brand" class="panel">ASSAM <span style="color:#62e8ff">OPEN WORLD</span><small>DRIVING ADVENTURE · AUTO-SAVE 0.2</small></div><div id="stats" class="panel"><div>AREA <b id="area">GUWAHATI</b></div><div>SPEED <b id="speed">0</b> km/h &nbsp; · &nbsp; <span id="clock">08:00</span></div></div></div>
-<div id="mission" class="panel"><strong>ACTIVE TASK</strong><span id="task">Drive to the glowing checkpoint.</span><div style="margin-top:6px;color:#9dbac6">CHECKPOINTS <b id="count">0 / 3</b></div></div>
-<div id="menu" class="panel"><select id="region"><option>GUWAHATI</option><option>TEA GARDENS</option><option>KAZIRANGA</option><option>JORHAT</option><option>DIBRUGARH</option><option>SILCHAR</option></select><button id="weather">Weather: Clear</button><button id="lights">Headlights: Off</button><select id="paint" aria-label="Vehicle colour"><option value="#c52c24">Car colour: Red</option><option value="#176bd1">Car colour: Blue</option><option value="#e4e7eb">Car colour: White</option><option value="#252a30">Car colour: Black</option></select><button id="reset">Reset vehicle</button><button id="clearSave">Reset saved progress</button></div>
-<div id="hint" class="panel">W / ↑ accelerate · S / ↓ brake · A D / ← → steer · Mobile: use controls</div>
-<div id="controls"><div class="pad"><button class="up" data-key="w">▲</button><button class="left" data-key="a">◀</button><button class="down" data-key="s">▼</button><button class="right" data-key="d">▶</button></div><div class="pedals"><button class="brake" data-key="s">BRAKE</button><button class="go" data-key="w">GAS</button></div></div>
-<div id="toast" class="panel"></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r152/three.min.js"></script>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08151c;color:#effaff;font-family:system-ui,Arial;touch-action:none}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block}
+.panel{background:#071923e8;border:1px solid #497080;border-radius:13px;box-shadow:0 5px 20px #0007}
+#top{position:absolute;top:9px;left:9px;right:9px;display:flex;justify-content:space-between;gap:6px;pointer-events:none}
+#brand,#stats{padding:8px 10px;font-size:11px;letter-spacing:1px}#brand{font-weight:900}#brand small{display:block;color:#9cb9c4;font-size:9px;letter-spacing:.3px}#stats{text-align:right;letter-spacing:0;line-height:1.6}b{color:#69eaff}
+#task{position:absolute;top:77px;left:9px;padding:8px 10px;font-size:11px;max-width:190px}
+#menu{position:absolute;top:77px;right:9px;width:130px;padding:6px;display:grid;gap:4px}
+button,select{width:100%;padding:8px 5px;border-radius:8px;border:1px solid #416575;background:#15303d;color:#f1fbff;font-size:11px}
+#controls{position:absolute;bottom:15px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:end}
+#steer{display:grid;grid-template-columns:48px 48px;gap:5px}#pedals{display:flex;gap:7px}#controls button{height:52px;font-size:18px;background:#0b2431df;touch-action:none}#pedals button{width:62px;height:62px;font-weight:900;font-size:12px}#gas{background:#07514fe8!important}#brake{background:#642d36e8!important}
+#notice{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:10px 14px;display:none;text-align:center;font-size:12px}
+@media(min-width:700px){#menu{width:150px}#controls button{height:58px}}
+</style></head><body>
+<canvas id="view"></canvas>
+<div id="top"><div id="brand" class="panel">ASSAM OPEN WORLD<small>DRIVING ADVENTURE · MOBILE EDITION 0.4</small></div><div id="stats" class="panel">AREA <b id="area">GUWAHATI</b><br>SPEED <b id="speed">0</b> km/h · <span id="clock">08:00</span></div></div>
+<div id="task" class="panel"> <b>DRIVE</b><br>Follow the road and explore Assam.</div>
+<div id="menu" class="panel"><select id="region"><option>GUWAHATI</option><option>TEA GARDENS</option><option>KAZIRANGA</option><option>JORHAT</option><option>DIBRUGARH</option><option>SILCHAR</option></select><select id="paint"><option value="#d52d28">Red car</option><option value="#176bd1">Blue car</option><option value="#eeeeee">White car</option><option value="#252a30">Black car</option></select><button id="weather">Weather: Clear</button><button id="saveReset">Reset saved progress</button></div>
+<div id="controls"><div id="steer"><button data-k="left">◀</button><button data-k="right">▶</button></div><div id="pedals"><button id="brake" data-k="brake">BRAKE</button><button id="gas" data-k="gas">GAS</button></div></div>
+<div id="notice" class="panel"></div>
 <script>
 (()=>{
-const root=document.getElementById('game');
-function startFallback(){
- const c=document.createElement('canvas'),ctx=c.getContext('2d');root.appendChild(c);
- let w=0,h=0,spd=0,offset=0,steer=0,keys={},last=0,paint='#c52c24',weather=0;
- function size(){w=c.width=innerWidth*devicePixelRatio;h=c.height=innerHeight*devicePixelRatio;c.style.width=innerWidth+'px';c.style.height=innerHeight+'px'}size();addEventListener('resize',size);
- function draw(t){let dt=Math.min((t-last)/1000||.016,.04);last=t;
- if(keys.w||keys.arrowup)spd=Math.min(95,spd+65*dt);else if(keys.s||keys.arrowdown)spd=Math.max(0,spd-100*dt);else spd*=.99;
- if(keys.a||keys.arrowleft)steer=Math.max(-1,steer-.07);else if(keys.d||keys.arrowright)steer=Math.min(1,steer+.07);else steer*=.9;
- offset+=spd*dt*2;let sx=w/2+steer*w*.19,sc=w/900;
- ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle=weather===1?'#526d78':weather===2?'#879797':'#8dbac6';ctx.fillRect(0,0,w,h);
- ctx.fillStyle='#477b43';ctx.fillRect(0,h*.35,w,h*.65);
- ctx.fillStyle='#596f63';for(let i=0;i<9;i++){let x=(i*197+Math.sin(i*7)*45)*devicePixelRatio;ctx.beginPath();ctx.moveTo(x,h*.38);ctx.lineTo(x-90*sc,h*.08);ctx.lineTo(x+110*sc,h*.08);ctx.fill()}
- ctx.fillStyle='#30383c';ctx.beginPath();ctx.moveTo(w*.5-w*.10,h);ctx.lineTo(w*.5-w*.018,h*.35);ctx.lineTo(w*.5+w*.018,h*.35);ctx.lineTo(w*.5+w*.10,h);ctx.fill();
- ctx.strokeStyle='#e6dfc7';ctx.lineWidth=3*devicePixelRatio;ctx.setLineDash([28*devicePixelRatio,24*devicePixelRatio]);ctx.lineDashOffset=-offset*devicePixelRatio;ctx.beginPath();ctx.moveTo(w/2,h);ctx.lineTo(w/2,h*.35);ctx.stroke();ctx.setLineDash([]);
- for(let i=0;i<14;i++){let z=((i/14+offset*.001)%1),y=h*(.35+z*.65),scale=z*devicePixelRatio;let x=(i%2? w*.22:w*.78)+(i%3)*25*devicePixelRatio;ctx.fillStyle='#65472e';ctx.fillRect(x-3*scale,y-23*scale,6*scale,23*scale);ctx.fillStyle='#28633b';ctx.beginPath();ctx.arc(x,y-28*scale,17*scale,0,Math.PI*2);ctx.fill()}
- let cw=68*devicePixelRatio,ch=112*devicePixelRatio,cy=h*.76;ctx.save();ctx.translate(sx,cy);ctx.rotate(steer*.12);ctx.fillStyle='#111';ctx.fillRect(-cw*.58,-ch*.30,cw*.18,ch*.30);ctx.fillRect(cw*.40,-ch*.30,cw*.18,ch*.30);ctx.fillRect(-cw*.58,ch*.10,cw*.18,ch*.30);ctx.fillRect(cw*.40,ch*.10,cw*.18,ch*.30);ctx.fillStyle=paint;ctx.fillRect(-cw/2,-ch/2,cw,ch);ctx.fillStyle='#284d5c';ctx.fillRect(-cw*.36,-ch*.32,cw*.72,ch*.25);ctx.fillStyle='#f5f2d6';ctx.fillRect(-cw*.4,ch*.34,cw*.22,7*devicePixelRatio);ctx.fillRect(cw*.18,ch*.34,cw*.22,7*devicePixelRatio);ctx.restore();
- document.getElementById('speed').textContent=Math.round(spd);requestAnimationFrame(draw)}
- document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true;b.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
- addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
- document.getElementById('paint').onchange=e=>paint=e.target.value;
- document.getElementById('weather').onclick=()=>{weather=(weather+1)%3;document.getElementById('weather').textContent='Weather: '+['Clear','Rain','Misty'][weather]};
- document.getElementById('reset').onclick=()=>{spd=0;steer=0};document.getElementById('clearSave').onclick=()=>{spd=0;steer=0;offset=0};
- document.getElementById('task').textContent='Fallback driving view active — 3D graphics unavailable on this browser.';
- requestAnimationFrame(draw);
-}
-if(!window.THREE){startFallback();return}
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x91b9c4);scene.fog=new THREE.Fog(0x91b9c4,95,340);
-const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,700);
-let renderer;try{renderer=new THREE.WebGLRenderer({antialias:true, powerPreference:'default'});}catch(err){startFallback();return;}renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;root.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xd7efff,0x33432d,2));
-const sun=new THREE.DirectionalLight(0xffedcf,2.2);sun.position.set(-70,110,35);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
-const mat=(c,r=.8)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
-const grass=mat(0x547d45),road=mat(0x30383c),line=mat(0xe6dfc7),dark=mat(0x17232a),glass=mat(0x284d5c,.25),red=mat(0xc52c24,.35),rubber=mat(0x111416),leaf=mat(0x2f6939);
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(700,700),grass);ground.rotation.x=-Math.PI/2;ground.position.y=-.08;ground.receiveShadow=true;scene.add(ground);
-const roadGroup=new THREE.Group();scene.add(roadGroup);
-function roadStrip(x,z,w,l,rot=0){let m=new THREE.Mesh(new THREE.PlaneGeometry(w,l),road);m.rotation.x=-Math.PI/2;m.rotation.z=rot;m.position.set(x,.01,z);m.receiveShadow=true;roadGroup.add(m);for(let i=-l/2+4;i<l/2;i+=12){let d=new THREE.Mesh(new THREE.PlaneGeometry(.16,4),line);d.rotation.x=-Math.PI/2;d.rotation.z=rot;d.position.set(x+Math.sin(rot)*i,.025,z+Math.cos(rot)*i);roadGroup.add(d)}}
-roadStrip(0,0,13,650);roadStrip(0,-110,13,200,Math.PI/2);roadStrip(0,100,13,170,Math.PI/2);
-const river=new THREE.Mesh(new THREE.PlaneGeometry(210,700),new THREE.MeshStandardMaterial({color:0x397f9c,roughness:.2,metalness:.1}));river.rotation.x=-Math.PI/2;river.position.set(-125,-.03,0);scene.add(river);
-const bridge=new THREE.Mesh(new THREE.BoxGeometry(215,.35,15),mat(0x6d7778));bridge.position.set(-115,.3,0);scene.add(bridge);
-const trees=new THREE.Group();scene.add(trees);
-function tree(x,z,s=1){let g=new THREE.Group();let trunk=new THREE.Mesh(new THREE.CylinderGeometry(.16*s,.23*s,2.2*s,7),mat(0x58402b));trunk.position.y=1.1*s;let crown=new THREE.Mesh(new THREE.ConeGeometry(1.25*s,3.4*s,7),leaf);crown.position.y=3.1*s;crown.castShadow=true;g.add(trunk,crown);g.position.set(x,0,z);trees.add(g)}
-for(let i=0;i<170;i++){let z=(Math.random()-.5)*620,x=(Math.random()<.5?-1:1)*(15+Math.random()*65);tree(x,z,.65+Math.random()*.85)}
-for(let row=0;row<13;row++)for(let k=0;k<24;k++){let x=35+row*3.5,z=-285+k*8;let bush=new THREE.Mesh(new THREE.SphereGeometry(.65,7,5),mat(0x315c31));bush.scale.y=.55;bush.position.set(x,.55,z);scene.add(bush)}
-for(let i=0;i<16;i++){let h=18+Math.random()*38;let hill=new THREE.Mesh(new THREE.ConeGeometry(35+Math.random()*30,h,7),mat(0x587b68));hill.position.set(-250+Math.random()*500,h/2-1,-300-Math.random()*170);scene.add(hill)}
-const car=new THREE.Group();scene.add(car);
-const body=new THREE.Mesh(new THREE.BoxGeometry(2.5,.72,4.5),red);body.position.y=.85;body.castShadow=true;car.add(body);
-const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.95,.78,2.2),glass);cabin.position.set(0,1.55,-.25);cabin.castShadow=true;car.add(cabin);
-const roof=new THREE.Mesh(new THREE.BoxGeometry(1.9,.12,2.1),dark);roof.position.set(0,1.96,-.25);car.add(roof);
-let wheels=[];for(let x of [-1.25,1.25])for(let z of [-1.45,1.45]){let w=new THREE.Mesh(new THREE.CylinderGeometry(.43,.43,.28,16),rubber);w.rotation.z=Math.PI/2;w.position.set(x,.48,z);w.castShadow=true;car.add(w);wheels.push(w)}
-car.position.set(0,0,18);
-const checkpointMat=new THREE.MeshStandardMaterial({color:0x50efff,emissive:0x149db9,emissiveIntensity:2});
-const checkpoints=[new THREE.Vector3(0,0,-65),new THREE.Vector3(-110,0,-4),new THREE.Vector3(0,0,-205)];
-let cp=0,weather=0,lights=false,speed=0,steer=0,keys={},day=8;\nconst SAVE_KEY='assam_open_world_save_v02';\nfunction saveGame(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({x:car.position.x,z:car.position.z,rotation:car.rotation.y,cp,weather,lights,day,region:document.getElementById('region').value,paint:body.material.color.getHexString()}));}catch(e){}}\nfunction loadGame(){try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(!s)return;car.position.set(Number(s.x)||0,0,Number(s.z)||18);car.rotation.y=Number(s.rotation)||0;cp=Math.max(0,Math.min(2,Number(s.cp)||0));weather=Math.max(0,Math.min(2,Number(s.weather)||0));lights=!!s.lights;day=Number(s.day)||8;if(s.region)document.getElementById('region').value=s.region; if(s.paint)body.material.color.set('#'+s.paint);document.getElementById('area').textContent=document.getElementById('region').value;document.getElementById('count').textContent=cp+' / 3';document.getElementById('weather').textContent='Weather: '+['Clear','Rain','Misty'][weather];document.getElementById('lights').textContent='Headlights: '+(lights?'On':'Off');placeRing();}catch(e){}}
-const ring=new THREE.Mesh(new THREE.TorusGeometry(4,.22,10,32),checkpointMat);ring.rotation.x=Math.PI/2;scene.add(ring);
-function placeRing(){let p=checkpoints[cp];ring.position.set(p.x,1.2,p.z)}
-placeRing();
-function toast(t){let el=document.getElementById('toast');el.textContent=t;el.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>el.style.display='none',2200)}
-function setRegion(v){document.getElementById('area').textContent=v;toast('Exploring '+v+' · scenic route loaded')}
-document.getElementById('region').onchange=e=>{setRegion(e.target.value);saveGame()};\ndocument.getElementById('paint').onchange=e=>{body.material.color.set(e.target.value);saveGame();toast('Vehicle colour saved')};\ndocument.getElementById('clearSave').onclick=()=>{try{localStorage.removeItem(SAVE_KEY)}catch(e){};car.position.set(0,0,18);car.rotation.y=0;speed=0;cp=0;weather=0;lights=false;day=8;document.getElementById('count').textContent='0 / 3';document.getElementById('task').textContent='Drive to the glowing checkpoint.';document.getElementById('weather').textContent='Weather: Clear';document.getElementById('lights').textContent='Headlights: Off';body.material.color.set('#c52c24');placeRing();toast('Saved progress reset')};
-document.getElementById('weather').onclick=()=>{weather=(weather+1)%3;let names=['Clear','Rain','Misty'];document.getElementById('weather').textContent='Weather: '+names[weather];scene.fog.density=weather===2?.009:.003;scene.fog.near=weather===2?30:95;scene.fog.far=weather===2?180:340;scene.background=new THREE.Color(weather===1?0x647985:weather===2?0x8b9b9b:0x91b9c4);toast(names[weather]+' weather enabled')};
-document.getElementById('lights').onclick=()=>{lights=!lights;document.getElementById('lights').textContent='Headlights: '+(lights?'On':'Off');toast('Headlights '+(lights?'on':'off'));saveGame()};
-document.getElementById('reset').onclick=()=>{car.position.set(0,0,18);car.rotation.y=0;speed=0;saveGame();toast('Vehicle reset')};
-addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(e.key.toLowerCase()))e.preventDefault()});
-addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true;b.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
-const clockEl=document.getElementById('clock');
-function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);
-if(keys.w||keys.arrowup)speed=Math.min(speed+24*dt,48);else if(keys.s||keys.arrowdown)speed=Math.max(speed-42*dt,-10);else speed*=Math.pow(.986,dt*60);
-let turn=(keys.a||keys.arrowleft?1:0)-(keys.d||keys.arrowright?1:0);if(Math.abs(speed)>.5)car.rotation.y+=turn*dt*(.9+Math.abs(speed)*.018)*Math.sign(speed);
-let forward=new THREE.Vector3(Math.sin(car.rotation.y),0,-Math.cos(car.rotation.y));car.position.addScaledVector(forward,speed*dt*.48);
-car.position.x=THREE.MathUtils.clamp(car.position.x,-280,280);car.position.z=THREE.MathUtils.clamp(car.position.z,-315,315);
-wheels.forEach(w=>w.rotation.x+=speed*dt*.12);
-let target=new THREE.Vector3(car.position.x-forward.x*10,6.5,car.position.z-forward.z*10);camera.position.lerp(target,Math.min(1,dt*4));camera.lookAt(car.position.x,1.1,car.position.z);
-ring.rotation.z+=dt*.8;ring.position.y=1.2+Math.sin(performance.now()*.002)*.25;
-if(car.position.distanceTo(checkpoints[cp])<8){cp++;document.getElementById('count').textContent=Math.min(cp,3)+' / 3';if(cp>=3){cp=0;toast('Task complete! Scenic drive unlocked.');document.getElementById('task').textContent='Task complete! Explore Assam freely.'}else toast('Checkpoint reached!');placeRing();saveGame()}
-document.getElementById('speed').textContent=Math.round(Math.abs(speed)*2.1);
-day=(day+dt*.018)%24;let hh=Math.floor(day),mm=Math.floor((day-hh)*60);clockEl.textContent=String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');
-if(!animate.lastSave||performance.now()-animate.lastSave>2000){saveGame();animate.lastSave=performance.now()}\nrenderer.render(scene,camera)}
-const clock=new THREE.Clock();loadGame();animate();
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+const canvas=document.getElementById('view'),ctx=canvas.getContext('2d');
+if(!ctx){document.body.innerHTML='<p style="padding:24px">Your browser cannot start the game canvas. Please try Chrome.</p>';return}
+let W=0,H=0,dpr=1;function resize(){dpr=Math.min(devicePixelRatio||1,1.5);W=innerWidth;H=innerHeight;canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);canvas.style.width=W+'px';canvas.style.height=H+'px';ctx.setTransform(dpr,0,0,dpr,0,0)}addEventListener('resize',resize);resize();
+let speed=0,steer=0,offset=0,weather=0,paint='#d52d28',region='GUWAHATI',clock=8,keys={},last=0;
+const key='aow_save_v04';function save(){try{localStorage.setItem(key,JSON.stringify({offset,region,weather,paint,clock}))}catch(e){}}
+function load(){try{let s=JSON.parse(localStorage.getItem(key)||'null');if(s){offset=Number(s.offset)||0;region=s.region||region;weather=s.weather||0;paint=s.paint||paint;clock=Number(s.clock)||8;document.getElementById('region').value=region;document.getElementById('paint').value=paint;document.getElementById('area').textContent=region;document.getElementById('weather').textContent='Weather: '+['Clear','Rain','Misty'][weather]}}catch(e){}}
+function toast(t){let n=document.getElementById('notice');n.textContent=t;n.style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>n.style.display='none',1800)}
+function rounded(x,y,w,h,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
+function draw(t){let dt=Math.min((t-last)/1000||.016,.04);last=t;
+if(keys.gas)speed=Math.min(115,speed+75*dt);else if(keys.brake)speed=Math.max(0,speed-120*dt);else speed*=Math.pow(.985,dt*60);
+if(keys.left)steer=Math.max(-1,steer-2.5*dt);else if(keys.right)steer=Math.min(1,steer+2.5*dt);else steer*=Math.pow(.90,dt*60);
+offset+=speed*dt*2.4;clock=(clock+dt*.012)%24;
+let sky=weather===1?'#71838a':weather===2?'#9aa9a5':'#91c5d0';ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+let horizon=H*.36;ctx.fillStyle='#517b51';ctx.fillRect(0,horizon,W,H-horizon);
+ctx.fillStyle='#426c5b';for(let i=0;i<7;i++){let x=i*W/5-W*.1;ctx.beginPath();ctx.moveTo(x,horizon+15);ctx.lineTo(x+W*.12,horizon-H*.22-(i%2)*25);ctx.lineTo(x+W*.25,horizon+15);ctx.fill()}
+ctx.fillStyle='#303a3c';ctx.beginPath();ctx.moveTo(W*.5-W*.48,H);ctx.lineTo(W*.5-W*.055,horizon);ctx.lineTo(W*.5+W*.055,horizon);ctx.lineTo(W*.5+W*.48,H);ctx.fill();
+ctx.strokeStyle='#eee3c8';ctx.lineWidth=3;ctx.setLineDash([Math.max(8,W*.025),Math.max(8,W*.025)]);ctx.lineDashOffset=-offset;ctx.beginPath();ctx.moveTo(W/2,H);ctx.lineTo(W/2,horizon);ctx.stroke();ctx.setLineDash([]);
+for(let i=0;i<18;i++){let z=((i/18+offset*.0015)%1),y=horizon+z*(H-horizon),scale=.15+z*1.5;let side=i%2?-1:1,x=W/2+side*(W*.18+z*W*.38);ctx.fillStyle='#62462f';ctx.fillRect(x-3*scale,y-25*scale,6*scale,25*scale);ctx.fillStyle=i%3?'#28643b':'#397b42';ctx.beginPath();ctx.arc(x,y-28*scale,16*scale,0,Math.PI*2);ctx.fill()}
+for(let i=0;i<9;i++){let z=((i/9+offset*.0007)%1),y=horizon+z*(H-horizon);let x=W*.67+((i%3)*12);ctx.fillStyle='#285b35';ctx.fillRect(x,y,4+z*5,12+z*12)}
+let carX=W/2+steer*W*.20,carY=H*.79,cw=Math.min(70,W*.16),ch=cw*1.55;ctx.save();ctx.translate(carX,carY);ctx.rotate(steer*.13);
+rounded(-cw*.58,-ch*.34,cw*.22,ch*.30,5,'#101518');rounded(cw*.36,-ch*.34,cw*.22,ch*.30,5,'#101518');rounded(-cw*.58,ch*.08,cw*.22,ch*.30,5,'#101518');rounded(cw*.36,ch*.08,cw*.22,ch*.30,5,'#101518');
+rounded(-cw/2,-ch/2,cw,ch,10,paint);rounded(-cw*.36,-ch*.34,cw*.72,ch*.25,6,'#264b5a');ctx.fillStyle='#fff4d0';ctx.fillRect(-cw*.38,ch*.35,cw*.2,5);ctx.fillRect(cw*.18,ch*.35,cw*.2,5);ctx.restore();
+if(weather===1){ctx.strokeStyle='#d8edf2aa';ctx.lineWidth=1;for(let i=0;i<60;i++){let x=(i*79+t*.16)%W,y=(i*137+t*.6)%H;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-5,y+13);ctx.stroke()}}
+document.getElementById('speed').textContent=Math.round(speed);let hh=Math.floor(clock),mm=Math.floor((clock-hh)*60);document.getElementById('clock').textContent=String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');
+if(!draw.saved||t-draw.saved>2500){save();draw.saved=t}requestAnimationFrame(draw)}
+document.querySelectorAll('[data-k]').forEach(b=>{let k=b.dataset.k;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true;b.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
+addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(k==='arrowup'||k==='w')keys.gas=true;if(k==='arrowdown'||k==='s')keys.brake=true;if(k==='arrowleft'||k==='a')keys.left=true;if(k==='arrowright'||k==='d')keys.right=true});
+addEventListener('keyup',e=>{let k=e.key.toLowerCase();if(k==='arrowup'||k==='w')keys.gas=false;if(k==='arrowdown'||k==='s')keys.brake=false;if(k==='arrowleft'||k==='a')keys.left=false;if(k==='arrowright'||k==='d')keys.right=false});
+document.getElementById('region').onchange=e=>{region=e.target.value;document.getElementById('area').textContent=region;save()};
+document.getElementById('paint').onchange=e=>{paint=e.target.value;save()};
+document.getElementById('weather').onclick=()=>{weather=(weather+1)%3;document.getElementById('weather').textContent='Weather: '+['Clear','Rain','Misty'][weather];save()};
+document.getElementById('saveReset').onclick=()=>{localStorage.removeItem(key);offset=0;speed=0;steer=0;toast('Saved progress reset')};
+load();requestAnimationFrame(draw);
 })();
-</script>
-</body></html>
+</script></body></html>
