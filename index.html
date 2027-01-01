@@ -25,9 +25,9 @@
 </head>
 <body>
 <div id="game"></div>
-<div id="top"><div id="brand" class="panel">ASSAM <span style="color:#62e8ff">OPEN WORLD</span><small>DRIVING ADVENTURE · PROTOTYPE 0.1</small></div><div id="stats" class="panel"><div>AREA <b id="area">GUWAHATI</b></div><div>SPEED <b id="speed">0</b> km/h &nbsp; · &nbsp; <span id="clock">08:00</span></div></div></div>
+<div id="top"><div id="brand" class="panel">ASSAM <span style="color:#62e8ff">OPEN WORLD</span><small>DRIVING ADVENTURE · AUTO-SAVE 0.2</small></div><div id="stats" class="panel"><div>AREA <b id="area">GUWAHATI</b></div><div>SPEED <b id="speed">0</b> km/h &nbsp; · &nbsp; <span id="clock">08:00</span></div></div></div>
 <div id="mission" class="panel"><strong>ACTIVE TASK</strong><span id="task">Drive to the glowing checkpoint.</span><div style="margin-top:6px;color:#9dbac6">CHECKPOINTS <b id="count">0 / 3</b></div></div>
-<div id="menu" class="panel"><select id="region"><option>GUWAHATI</option><option>TEA GARDENS</option><option>KAZIRANGA</option><option>JORHAT</option><option>DIBRUGARH</option><option>SILCHAR</option></select><button id="weather">Weather: Clear</button><button id="lights">Headlights: Off</button><button id="reset">Reset vehicle</button></div>
+<div id="menu" class="panel"><select id="region"><option>GUWAHATI</option><option>TEA GARDENS</option><option>KAZIRANGA</option><option>JORHAT</option><option>DIBRUGARH</option><option>SILCHAR</option></select><button id="weather">Weather: Clear</button><button id="lights">Headlights: Off</button><select id="paint" aria-label="Vehicle colour"><option value="#c52c24">Car colour: Red</option><option value="#176bd1">Car colour: Blue</option><option value="#e4e7eb">Car colour: White</option><option value="#252a30">Car colour: Black</option></select><button id="reset">Reset vehicle</button><button id="clearSave">Reset saved progress</button></div>
 <div id="hint" class="panel">W / ↑ accelerate · S / ↓ brake · A D / ← → steer · Mobile: use controls</div>
 <div id="controls"><div class="pad"><button class="up" data-key="w">▲</button><button class="left" data-key="a">◀</button><button class="down" data-key="s">▼</button><button class="right" data-key="d">▶</button></div><div class="pedals"><button class="brake" data-key="s">BRAKE</button><button class="go" data-key="w">GAS</button></div></div>
 <div id="toast" class="panel"></div>
@@ -61,16 +61,16 @@ let wheels=[];for(let x of [-1.25,1.25])for(let z of [-1.45,1.45]){let w=new THR
 car.position.set(0,0,18);
 const checkpointMat=new THREE.MeshStandardMaterial({color:0x50efff,emissive:0x149db9,emissiveIntensity:2});
 const checkpoints=[new THREE.Vector3(0,0,-65),new THREE.Vector3(-110,0,-4),new THREE.Vector3(0,0,-205)];
-let cp=0,weather=0,lights=false,speed=0,steer=0,keys={},day=8;
+let cp=0,weather=0,lights=false,speed=0,steer=0,keys={},day=8;\nconst SAVE_KEY='assam_open_world_save_v02';\nfunction saveGame(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({x:car.position.x,z:car.position.z,rotation:car.rotation.y,cp,weather,lights,day,region:document.getElementById('region').value,paint:body.material.color.getHexString()}));}catch(e){}}\nfunction loadGame(){try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(!s)return;car.position.set(Number(s.x)||0,0,Number(s.z)||18);car.rotation.y=Number(s.rotation)||0;cp=Math.max(0,Math.min(2,Number(s.cp)||0));weather=Math.max(0,Math.min(2,Number(s.weather)||0));lights=!!s.lights;day=Number(s.day)||8;if(s.region)document.getElementById('region').value=s.region; if(s.paint)body.material.color.set('#'+s.paint);document.getElementById('area').textContent=document.getElementById('region').value;document.getElementById('count').textContent=cp+' / 3';document.getElementById('weather').textContent='Weather: '+['Clear','Rain','Misty'][weather];document.getElementById('lights').textContent='Headlights: '+(lights?'On':'Off');placeRing();}catch(e){}}
 const ring=new THREE.Mesh(new THREE.TorusGeometry(4,.22,10,32),checkpointMat);ring.rotation.x=Math.PI/2;scene.add(ring);
 function placeRing(){let p=checkpoints[cp];ring.position.set(p.x,1.2,p.z)}
 placeRing();
 function toast(t){let el=document.getElementById('toast');el.textContent=t;el.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>el.style.display='none',2200)}
 function setRegion(v){document.getElementById('area').textContent=v;toast('Exploring '+v+' · scenic route loaded')}
-document.getElementById('region').onchange=e=>setRegion(e.target.value);
+document.getElementById('region').onchange=e=>{setRegion(e.target.value);saveGame()};\ndocument.getElementById('paint').onchange=e=>{body.material.color.set(e.target.value);saveGame();toast('Vehicle colour saved')};\ndocument.getElementById('clearSave').onclick=()=>{try{localStorage.removeItem(SAVE_KEY)}catch(e){};car.position.set(0,0,18);car.rotation.y=0;speed=0;cp=0;weather=0;lights=false;day=8;document.getElementById('count').textContent='0 / 3';document.getElementById('task').textContent='Drive to the glowing checkpoint.';document.getElementById('weather').textContent='Weather: Clear';document.getElementById('lights').textContent='Headlights: Off';body.material.color.set('#c52c24');placeRing();toast('Saved progress reset')};
 document.getElementById('weather').onclick=()=>{weather=(weather+1)%3;let names=['Clear','Rain','Misty'];document.getElementById('weather').textContent='Weather: '+names[weather];scene.fog.density=weather===2?.009:.003;scene.fog.near=weather===2?30:95;scene.fog.far=weather===2?180:340;scene.background=new THREE.Color(weather===1?0x647985:weather===2?0x8b9b9b:0x91b9c4);toast(names[weather]+' weather enabled')};
-document.getElementById('lights').onclick=()=>{lights=!lights;document.getElementById('lights').textContent='Headlights: '+(lights?'On':'Off');toast('Headlights '+(lights?'on':'off'))};
-document.getElementById('reset').onclick=()=>{car.position.set(0,0,18);car.rotation.y=0;speed=0;toast('Vehicle reset')};
+document.getElementById('lights').onclick=()=>{lights=!lights;document.getElementById('lights').textContent='Headlights: '+(lights?'On':'Off');toast('Headlights '+(lights?'on':'off'));saveGame()};
+document.getElementById('reset').onclick=()=>{car.position.set(0,0,18);car.rotation.y=0;speed=0;saveGame();toast('Vehicle reset')};
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(e.key.toLowerCase()))e.preventDefault()});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true;b.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
@@ -83,11 +83,11 @@ car.position.x=THREE.MathUtils.clamp(car.position.x,-280,280);car.position.z=THR
 wheels.forEach(w=>w.rotation.x+=speed*dt*.12);
 let target=new THREE.Vector3(car.position.x-forward.x*10,6.5,car.position.z-forward.z*10);camera.position.lerp(target,Math.min(1,dt*4));camera.lookAt(car.position.x,1.1,car.position.z);
 ring.rotation.z+=dt*.8;ring.position.y=1.2+Math.sin(performance.now()*.002)*.25;
-if(car.position.distanceTo(checkpoints[cp])<8){cp++;document.getElementById('count').textContent=Math.min(cp,3)+' / 3';if(cp>=3){cp=0;toast('Task complete! Scenic drive unlocked.');document.getElementById('task').textContent='Task complete! Explore Assam freely.'}else toast('Checkpoint reached!');placeRing()}
+if(car.position.distanceTo(checkpoints[cp])<8){cp++;document.getElementById('count').textContent=Math.min(cp,3)+' / 3';if(cp>=3){cp=0;toast('Task complete! Scenic drive unlocked.');document.getElementById('task').textContent='Task complete! Explore Assam freely.'}else toast('Checkpoint reached!');placeRing();saveGame()}
 document.getElementById('speed').textContent=Math.round(Math.abs(speed)*2.1);
 day=(day+dt*.018)%24;let hh=Math.floor(day),mm=Math.floor((day-hh)*60);clockEl.textContent=String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');
-renderer.render(scene,camera)}
-const clock=new THREE.Clock();animate();
+if(!animate.lastSave||performance.now()-animate.lastSave>2000){saveGame();animate.lastSave=performance.now()}\nrenderer.render(scene,camera)}
+const clock=new THREE.Clock();loadGame();animate();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 })();
 </script>
